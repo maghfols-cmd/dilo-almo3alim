@@ -14,7 +14,45 @@ a{color:#008b8b;font-weight:bold}
 </style></head><body>
 <header><h1>🔧 ديلو المعلم</h1><p>شنو خسر ليك؟ صاوبو براسك، ولا لقا المعلم والمحل القريب ليك</p></header>
 <main>
-<input id="q" placeholder="🔍 قلب: روبيني، ضو، تسرب..." oninput="show()">
+<input id="q" placeholder="🔍 قلب: كليما، روبيني، ضو..." oninput="show()">
 <div class="grid">
+<div class="card" onclick="filter='كليما';show()"><div class="big">❄️</div><h3>الكليما</h3></div>
 <div class="card" onclick="filter='سباكة';show()"><div class="big">🚰</div><h3>السباكة</h3></div>
-<div class="card" onclick="filter='كهرباء';show()"><div class="big">💡</div><h3>الكهرباء</h3></div
+<div class="card" onclick="filter='كهرباء';show()"><div class="big">💡</div><h3>الكهرباء</h3></div>
+<div class="card" onclick="document.getElementById('pro').scrollIntoView()"><div class="big">👨‍🔧</div><h3>الحرفيين</h3></div>
+<div class="card" onclick="document.getElementById('shop').scrollIntoView()"><div class="big">🏪</div><h3>المحلات والبياس</h3></div>
+</div>
+<h2>📖 دليل الإصلاح</h2><div id="guides"></div>
+<div class="card" id="pro"><h2>👨‍🔧 أنت حرفي؟ سجل راسك</h2>
+<input id="pname" placeholder="الاسم"><select id="pjob"><option>تقني كليما</option><option>سباك</option><option>كهربائي</option></select>
+<input id="pcity" placeholder="المدينة / الحي"><input id="pphone" placeholder="رقم التيليفون / واتساب">
+<button onclick="save('craftsmen',{name:pname.value,job:pjob.value,city:pcity.value,phone:pphone.value})">سجلني</button>
+<div id="pros"></div></div>
+<div class="card" id="shop"><h2>🏪 عندك محل؟ سجل المحل</h2>
+<input id="sname" placeholder="اسم المحل"><input id="scity" placeholder="المدينة / الحي">
+<input id="sphone" placeholder="رقم التيليفون / واتساب"><textarea id="sitems" placeholder="شنو كتبيع؟ بياس، غاز، دوزان..."></textarea>
+<button onclick="save('shops',{name:sname.value,city:scity.value,phone:sphone.value,items:sitems.value})">سجل المحل</button>
+<div id="shops"></div></div>
+<p><a href="index.html">💻 رجع لقسم Dell</a></p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyAnp9cHDjgpiAE3psIYsBmf5RfUbfxnHCw",authDomain:"dilo-almo3alim.firebaseapp.com",projectId:"dilo-almo3alim",storageBucket:"dilo-almo3alim.firebasestorage.app",messagingSenderId:"216982008630",appId:"1:216982008630:web:ff5e259c3953cb709c7997"});
+const db=firebase.firestore();let filter="";
+const G=[
+{cat:"كليما",t:"الكليما ما كتبردش",need:"تيليكوموند، سلم صغير",steps:"1. تأكد الحرارة مضبوطة على 22 والوضع COOL. 2. نظف الفيلترات. 3. تأكد الوحدة الخارجية خدامة وما مسدوداش. 4. إلا بقات ما كتبردش، يمكن نقص الغاز ولا مشكل كومبريسور: عيط لتقني."},
+{cat:"كليما",t:"الكليما كتقطر الماء لداخل",need:"سطل، قماش",steps:"1. طفي الكليما. 2. نظف الفيلترات. 3. شوف تييو تصريف الماء واش مسدود ولا مطوي. 4. إلا بقا التقطير، عيط لتقني ينقي مجرى الماء."},
+{cat:"كليما",t:"تنظيف الفيلترات",need:"ماء، فرشاة رطبة",steps:"1. طفي الكليما من الديجونكتور. 2. حل الغطاء وحيد الفيلترات. 3. غسلهم بالماء وخليهم ينشفو. 4. ركبهم وعاود شعل. ديرها كل شهر."},
+{cat:"سباكة",t:"روبيني كيقطر",need:"جوان جديد، مفتاح، شريط تفلون",steps:"1. سد الماء الرئيسي. 2. فك الروبيني بالمفتاح. 3. بدل الجوان القديم. 4. ركب وجرّب بشوية."},
+{cat:"سباكة",t:"مجاري مسدودة",need:"مكبس (فونطوز)، قفازات، سطل",steps:"1. حيد الماء الزايد. 2. حط المكبس فوق الثقبة. 3. دفع وجبد بقوة شحال من مرة. 4. صب ماء سخون."},
+{cat:"كهرباء",t:"الضو تقطع في الدار",need:"مصباح يدوي",steps:"1. شوف واش غير دارك ولا الحي كامل. 2. شوف الديجونكتور واش طاح. 3. طفي الأجهزة الكبار. 4. رجع الديجونكتور مرة وحدة، إلا طاح عاود عيط لكهربائي."},
+{cat:"كهرباء",t:"بريز ما خدامش",need:"شارجور للتجربة",steps:"1. جرب جهاز آخر في نفس البريز. 2. جرب نفس الجهاز في بريز آخر. 3. شوف الديجونكتور. إلا كان المشكل داخل الحيط، ما تحلش بوحدك وعيط لكهربائي."}];
+const I={"كليما":"❄️","سباكة":"🚰","كهرباء":"💡"};
+function show(){let s=q.value;guides.innerHTML=G.filter(g=>(!filter||g.cat==filter)&&(g.t+g.need).includes(s)).map(g=>
+`<div class="card"><h3>${I[g.cat]} ${g.t}</h3><p><b>غادي تحتاج:</b> ${g.need}</p><p>${g.steps}</p>${g.cat!="سباكة"?'<div class="warn">⚠️ السلامة أولا: طفي الضو قبل ما تحل أي حاجة، وإلا شكيت عيط لمعلم.</div>':''}</div>`).join("")||"<p>ما لقينا والو، جرب كلمة أخرى</p>"}
+async function save(c,d){if(Object.values(d).some(v=>!v))return alert("عمر الخانات كاملين");await db.collection(c).add({...d,time:Date.now()});alert("تسجلتي بنجاح ✅");load()}
+async function load(){for(let [c,id] of [["craftsmen","pros"],["shops","shops"]]){let snap=await db.collection(c).orderBy("time","desc").limit(20).get();
+document.getElementById(id).innerHTML=snap.docs.map(d=>{let x=d.data();return `<div class="card"><b>${x.name}</b> ${x.job||""}<br>📍 ${x.city}<br>${x.items||""}<br><a href="https://wa.me/212${x.phone.replace(/^0/,'')}">💬 واتساب</a></div>`}).join("")}}
+show();load();
+</script></body></html>
