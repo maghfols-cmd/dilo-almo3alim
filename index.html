@@ -1,149 +1,117 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0875c9">
+<meta name="theme-color" content="#063b6e">
 <title>ديلو المعلم - صيانة Dell</title>
-<script>navigator.serviceWorker.register('sw.js')</script><link rel="manifest" href="manifest.json"><style>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+<link rel="manifest" href="manifest.json">
+<style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f5f9;color:#172337}
-header{background:#0875c9;color:white;padding:24px 16px;text-align:center}
-header h1{margin:8px 0;font-size:29px}
-header p{margin:5px}
-nav{display:flex;justify-content:center;gap:8px;padding:12px;background:white;flex-wrap:wrap}
-button,select,input{font:inherit}
-nav button,.action{border:0;border-radius:8px;padding:10px 14px;background:#e5effa;color:#075a9b;cursor:pointer}
-main{max-width:850px;margin:auto;padding:16px}
-.search{width:100%;padding:14px;border:1px solid #ccd5e0;border-radius:10px;margin:12px 0}
-h2{color:#0875c9}
-.card{background:white;border-radius:12px;padding:17px;margin:12px 0;box-shadow:0 2px 8px #0000000c}
-.card h3{margin-top:0}
-.card p{line-height:1.8}
-.tag{display:inline-block;background:#e8f3ff;color:#0875c9;padding:5px 9px;border-radius:6px;font-size:13px}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(#eaf4ff,#f7f9fc);color:#172337}
+header{background:linear-gradient(135deg,#063b6e,#0875c9,#00a6c8);color:#fff;padding:34px 16px 28px;text-align:center;border-radius:0 0 28px 28px;box-shadow:0 8px 24px #0875c955}
+.logo{font-size:52px;cursor:pointer;user-select:none}
+header h1{margin:6px 0;font-size:34px}
+header p{margin:5px;opacity:.92}
+.dar{display:block;max-width:520px;margin:16px auto 0;background:linear-gradient(135deg,#ff8c1a,#ff5f1a);color:#fff;padding:16px;border-radius:16px;text-decoration:none;font-weight:bold;box-shadow:0 6px 16px #ff8c1a55}
+nav{display:flex;justify-content:center;gap:8px;padding:14px;flex-wrap:wrap}
+button,input{font:inherit}
+nav button,.action{border:0;border-radius:999px;padding:10px 16px;background:#fff;color:#075a9b;cursor:pointer;box-shadow:0 2px 8px #0001;font-weight:bold}
+.action.active{background:#0875c9;color:#fff}
+main{max-width:850px;margin:auto;padding:6px 16px 16px}
+.search{width:100%;padding:16px;border:2px solid #cfe6f7;border-radius:16px;margin:12px 0;font-size:17px;outline:none}
+.search:focus{border-color:#0875c9}
+h2{color:#075a9b}
+.card{background:#fff;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 4px 16px #063b6e14;border:1px solid #e3eef7}
+.card h3{margin:8px 0}
+.card p{line-height:1.9}
+.tag{display:inline-block;background:#e8f3ff;color:#0875c9;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:bold}
+.lock{color:#ff5f1a;font-weight:bold}
+#categories{display:flex;gap:8px;flex-wrap:wrap}
+#admin{display:none;background:#172337;color:#fff}
+#admin h3{color:#ffd166}
 footer{text-align:center;padding:25px;color:#667}
-.hidden{display:none}
 </style>
 </head>
 <body>
 <header>
-<div>💻</div>
+<div class="logo" onclick="logoClick()">💻</div>
 <h1>ديلو المعلم</h1>
 <p id="subtitle">دليلك لصيانة حواسيب Dell وتشخيص الأعطال</p>
+<a class="dar" href="dar.html">🏠 الدار: كليما ❄️ سباكة 🚰 كهرباء 💡</a>
 </header>
-<p style="text-align:center"><a href="dar.html" style="background:#ff8c1a;color:#fff;padding:16px 24px;border-radius:14px;text-decoration:none;font-weight:bold;display:inline-block">🏠 الدار: كليما ❄️ سباكة 🚰 كهرباء 💡</a></p>
 <nav>
 <button onclick="setLang('ar')">العربية</button>
 <button onclick="setLang('fr')">Français</button>
 <button onclick="setLang('en')">English</button>
 </nav>
-
 <main>
 <h2 id="welcome">مرحباً بك في ديلو المعلم</h2>
 <p id="intro">اختر نوع العطل للعثور على المعلومات والحلول.</p>
-
 <input class="search" id="search" placeholder="ابحث عن عطل أو مشكلة..." oninput="render()">
-
 <div id="categories"></div>
 <div id="results"></div>
+
+<div class="card" id="admin">
+<h3>🔐 لوحة المعلم</h3>
+<p>هاد اللوحة كتبان غير ليك نتا.</p>
+<p id="subState"></p>
+<button class="action" onclick="toggleSubs()">تفعيل / إيقاف الاشتراكات</button>
+</div>
 
 <div class="card">
 <h2 id="about">عن التطبيق</h2>
 <p id="aboutText">ديلو المعلم منصة إرشادية لمساعدة المستخدمين على فهم أعطال حواسيب Dell وصيانتها.</p>
 <span class="tag">معلومات مجانية</span>
 </div>
-
 <div class="card">
-<h3 id="premium">الخدمات المميزة</h3>
+<h3 id="premium">الخدمات المميزة ⭐</h3>
 <p id="premiumText">ستتوفر مستقبلاً خدمات إضافية مدفوعة للمستخدمين.</p>
-<button class="action" onclick="alert('سيتم تفعيل الخدمات المدفوعة لاحقاً.') " id="premiumButton">قريباً</button>
+<button class="action" onclick="alert('سيتم تفعيل الخدمات المدفوعة لاحقاً.')" id="premiumButton">قريباً</button>
 </div>
-
 <div class="card">
 <h3 id="contact">تواصل معنا</h3>
 <p>دعم وملاحظات المستخدمين</p>
 <a href="mailto:support@example.com">راسلنا بالبريد الإلكتروني</a>
 </div>
 </main>
-
 <footer>© 2026 ديلو المعلم - Dell Maintenance Guide</footer>
-
 <script>
-const data = [
-{
-cat:"power",
-title:{ar:"الحاسوب لا يعمل",fr:"L'ordinateur ne démarre pas",en:"Computer won't turn on"},
-desc:{ar:"تأكد من توصيل الشاحن والكهرباء. افحص ضوء الشحن وجرب مقبساً آخر. افصل الملحقات الخارجية. إذا استمرت المشكلة، اطلب فحص الجهاز لدى فني.",fr:"Vérifiez le chargeur et la prise électrique. Testez une autre prise et débranchez les accessoires.",en:"Check the charger and power outlet. Try another outlet and disconnect external accessories."}
-},
-{
-cat:"battery",
-title:{ar:"البطارية لا تشحن",fr:"La batterie ne charge pas",en:"Battery not charging"},
-desc:{ar:"افحص كابل الشاحن ومدخل الطاقة. تحقق من حالة البطارية من خلال BIOS أو تطبيق Dell SupportAssist. استخدم شاحناً متوافقاً مع جهازك.",fr:"Vérifiez le câble et le connecteur. Contrôlez l'état de la batterie avec Dell SupportAssist.",en:"Check the charger cable and port. Check battery health using Dell SupportAssist."}
-},
-{
-cat:"screen",
-title:{ar:"الشاشة سوداء",fr:"Écran noir",en:"Black screen"},
-desc:{ar:"ارفع سطوع الشاشة، وافصل الأجهزة الخارجية. أعد تشغيل الجهاز. إذا سمعت صوت التشغيل دون صورة فقد تكون المشكلة في الشاشة أو توصيلاتها.",fr:"Augmentez la luminosité, débranchez les périphériques et redémarrez l'ordinateur.",en:"Increase brightness, disconnect peripherals and restart the computer."}
-},
-{
-cat:"heat",
-title:{ar:"ارتفاع حرارة الجهاز",fr:"Surchauffe",en:"Overheating"},
-desc:{ar:"ضع الجهاز على سطح صلب، ولا تسد فتحات التهوية. نظف الفتحات من الخارج بلطف. إذا استمرت الحرارة أو توقف الجهاز، راجع فنياً.",fr:"Placez le PC sur une surface dure. Ne bloquez pas les aérations et nettoyez-les doucement.",en:"Place the PC on a hard surface. Keep vents clear and clean them gently."}
-},
-{
-cat:"slow",
-title:{ar:"الحاسوب بطيء",fr:"Ordinateur lent",en:"Slow computer"},
-desc:{ar:"أعد التشغيل، أغلق البرامج غير الضرورية، وافحص مساحة التخزين. شغّل فحصاً أمنياً وحدّث نظام التشغيل والتعريفات.",fr:"Redémarrez, fermez les applications inutiles et vérifiez l'espace disque.",en:"Restart, close unnecessary apps and check available storage. Update the system and drivers."}
-},
-{
-cat:"sound",
-title:{ar:"الصوت لا يعمل",fr:"Pas de son",en:"No sound"},
-desc:{ar:"تحقق من مستوى الصوت واختيار جهاز الإخراج الصحيح. افصل سماعات الرأس وجرب اختبار الصوت وتحديث تعريف الصوت.",fr:"Vérifiez le volume et le périphérique de sortie. Testez le son et mettez à jour le pilote audio.",en:"Check volume and output device. Test audio and update the sound driver."}
-},
-{
-cat:"wifi",
-title:{ar:"الواي فاي لا يعمل",fr:"Wi-Fi ne fonctionne pas",en:"Wi-Fi not working"},
-desc:{ar:"تأكد من تشغيل Wi-Fi وإيقاف وضع الطيران. أعد تشغيل الراوتر والحاسوب، ثم افحص تعريف الشبكة.",fr:"Activez le Wi-Fi, désactivez le mode avion et redémarrez le routeur.",en:"Enable Wi-Fi, turn off airplane mode and restart the router."}
-}
+const ADMIN_PASS="1234";
+const data=[
+{cat:"power",free:1,title:{ar:"الحاسوب لا يعمل",fr:"L'ordinateur ne démarre pas",en:"Computer won't turn on"},desc:{ar:"تأكد من الشاحن والكهرباء وجرب مقبساً آخر. افصل الملحقات، واضغط زر التشغيل 20 ثانية والشاحن مفصول، ثم وصله وجرب.",fr:"Vérifiez le chargeur, testez une autre prise et débranchez les accessoires.",en:"Check charger and outlet, disconnect accessories, hold power 20 seconds."}},
+{cat:"battery",free:1,title:{ar:"البطارية لا تشحن",fr:"La batterie ne charge pas",en:"Battery not charging"},desc:{ar:"افحص الكابل ومدخل الطاقة. شوف حالة البطارية في BIOS أو Dell SupportAssist، واستعمل شاحن أصلي متوافق.",fr:"Vérifiez le câble et l'état de la batterie dans le BIOS.",en:"Check cable, port and battery health in BIOS."}},
+{cat:"screen",free:1,title:{ar:"الشاشة سوداء",fr:"Écran noir",en:"Black screen"},desc:{ar:"زيد السطوع، افصل الأجهزة الخارجية وعاود التشغيل. إلا سمعتي الصوت بلا صورة، جرب شاشة خارجية باش تعرف واش المشكل من الشاشة.",fr:"Augmentez la luminosité et testez un écran externe.",en:"Increase brightness and test an external screen."}},
+{cat:"heat",free:1,title:{ar:"ارتفاع حرارة الجهاز",fr:"Surchauffe",en:"Overheating"},desc:{ar:"حط الجهاز على سطح صلب، ما تسدش فتحات التهوية ونظفها بلطف. إلا بقى كيسخن وكيطفى، خاص فني ينظف المروحة ويبدل المعجون الحراري.",fr:"Ne bloquez pas les aérations, nettoyez-les doucement.",en:"Keep vents clear and clean them gently."}},
+{cat:"slow",free:1,title:{ar:"الحاسوب بطيء",fr:"Ordinateur lent",en:"Slow computer"},desc:{ar:"عاود التشغيل، سد البرامج الثقيلة، شوف مساحة التخزين، حدث النظام والتعريفات ودير فحص أمني.",fr:"Redémarrez et fermez les applications lourdes.",en:"Restart, close heavy apps and update drivers."}},
+{cat:"sound",free:1,title:{ar:"الصوت لا يعمل",fr:"Pas de son",en:"No sound"},desc:{ar:"تحقق من مستوى الصوت وجهاز الإخراج، افصل السماعات وحدث تعريف الصوت.",fr:"Vérifiez le volume et le pilote audio.",en:"Check volume, output device and audio driver."}},
+{cat:"wifi",free:1,title:{ar:"الواي فاي لا يعمل",fr:"Wi-Fi ne fonctionne pas",en:"Wi-Fi not working"},desc:{ar:"شغل Wi-Fi، طفي وضع الطيران، عاود تشغيل الراوتر والحاسوب وفحص تعريف الشبكة.",fr:"Activez le Wi-Fi et redémarrez le routeur.",en:"Enable Wi-Fi and restart router and PC."}},
+{cat:"keyboard",free:1,title:{ar:"الكيبورد أو اللمس لا يعمل",fr:"Clavier ou pavé tactile",en:"Keyboard or touchpad"},desc:{ar:"عاود التشغيل، نظف بلطف، جرب كيبورد خارجي، وحدث التعريفات من موقع Dell برقم Service Tag.",fr:"Redémarrez et mettez à jour les pilotes Dell.",en:"Restart and update Dell drivers using Service Tag."}},
+{cat:"screen",free:0,title:{ar:"الشاشة الزرقاء",fr:"Écran bleu",en:"Blue screen"},desc:{ar:"صور رمز الخطأ، حذف آخر برنامج أو تعريف تثبت، دير فحص الذاكرة والتخزين من تشخيص Dell بـ F12 عند التشغيل.",fr:"Notez le code d'erreur et lancez le diagnostic F12.",en:"Note the error code and run Dell F12 diagnostics."}},
+{cat:"power",free:0,title:{ar:"أضواء الشحن والتشخيص",fr:"Voyants de diagnostic",en:"Diagnostic lights"},desc:{ar:"عدد الومضات البيضاء والبرتقالية كيدل على العطل: ذاكرة، بطارية، شاشة أو لوحة أم. قيد العدد قبل ما تحل الجهاز.",fr:"Comptez les clignotements blancs et orange.",en:"Count white and amber blinks to identify the fault."}},
+{cat:"heat",free:0,title:{ar:"المروحة تصدر صوتاً قوياً",fr:"Ventilateur bruyant",en:"Loud fan"},desc:{ar:"شوف البرامج اللي خدامة، نظف التهوية وحدث BIOS. إلا كان الصوت بحال الاحتكاك، المروحة خاصها تبدل.",fr:"Nettoyez les aérations et mettez à jour le BIOS.",en:"Clean vents and update BIOS."}}
 ];
-
 const labels={
-ar:{subtitle:"دليلك لصيانة حواسيب Dell وتشخيص الأعطال",welcome:"مرحباً بك في ديلو المعلم",intro:"اختر نوع العطل للعثور على المعلومات والحلول.",search:"ابحث عن عطل أو مشكلة...",about:"عن التطبيق",aboutText:"ديلو المعلم منصة إرشادية لمساعدة المستخدمين على فهم أعطال حواسيب Dell وصيانتها.",premium:"الخدمات المميزة",premiumText:"ستتوفر مستقبلاً خدمات إضافية مدفوعة للمستخدمين.",premiumButton:"قريباً",contact:"تواصل معنا",all:"جميع الأعطال"},
-fr:{subtitle:"Guide de maintenance et diagnostic Dell",welcome:"Bienvenue sur Dilo Almo3alim",intro:"Choisissez une panne pour trouver des solutions.",search:"Rechercher une panne...",about:"À propos",aboutText:"Une plateforme de conseils pour comprendre et entretenir les ordinateurs Dell.",premium:"Services premium",premiumText:"Des services payants supplémentaires seront disponibles prochainement.",premiumButton:"Bientôt",contact:"Contact",all:"Toutes les pannes"},
-en:{subtitle:"Dell maintenance and troubleshooting guide",welcome:"Welcome to Dilo Almo3alim",intro:"Choose a problem to find information and solutions.",search:"Search for a problem...",about:"About the app",aboutText:"A guide to understanding and maintaining Dell computers.",premium:"Premium services",premiumText:"Additional paid services will be available in the future.",premiumButton:"Coming soon",contact:"Contact us",all:"All problems"}
+ar:{subtitle:"دليلك لصيانة حواسيب Dell وتشخيص الأعطال",welcome:"مرحباً بك في ديلو المعلم",intro:"اختر نوع العطل للعثور على المعلومات والحلول.",search:"ابحث عن عطل أو مشكلة...",about:"عن التطبيق",aboutText:"ديلو المعلم منصة إرشادية لمساعدة المستخدمين على فهم أعطال حواسيب Dell وصيانتها.",premium:"الخدمات المميزة ⭐",premiumText:"ستتوفر مستقبلاً خدمات إضافية مدفوعة للمستخدمين.",premiumButton:"قريباً",contact:"تواصل معنا",all:"جميع الأعطال",locked:"🔒 هاد الحل للمشتركين، قريباً"},
+fr:{subtitle:"Guide de maintenance et diagnostic Dell",welcome:"Bienvenue sur Dilo Almo3alim",intro:"Choisissez une panne pour trouver des solutions.",search:"Rechercher une panne...",about:"À propos",aboutText:"Une plateforme de conseils pour les ordinateurs Dell.",premium:"Services premium ⭐",premiumText:"Des services payants seront disponibles prochainement.",premiumButton:"Bientôt",contact:"Contact",all:"Toutes les pannes",locked:"🔒 Réservé aux abonnés, bientôt"},
+en:{subtitle:"Dell maintenance and troubleshooting guide",welcome:"Welcome to Dilo Almo3alim",intro:"Choose a problem to find information and solutions.",search:"Search for a problem...",about:"About the app",aboutText:"A guide to understanding and maintaining Dell computers.",premium:"Premium services ⭐",premiumText:"Additional paid services will be available in the future.",premiumButton:"Coming soon",contact:"Contact us",all:"All problems",locked:"🔒 For subscribers, coming soon"}
 };
-
-let lang="ar", category="all";
-
-function setLang(l){
-lang=l;
-document.documentElement.lang=l;
-document.documentElement.dir=l==="ar"?"rtl":"ltr";
-for(const id in labels[l]){
-const el=document.getElementById(id);
-if(el)el.textContent=labels[l][id];
-}
-document.getElementById("search").placeholder=labels[l].search;
-render();
-}
-
+let lang="ar",category="all",clicks=0;
+let subsOn=localStorage.getItem("subsOn")==="1";
+function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";for(const id in labels[l]){const el=document.getElementById(id);if(el)el.textContent=labels[l][id]}document.getElementById("search").placeholder=labels[l].search;render()}
+function logoClick(){clicks++;setTimeout(()=>clicks=0,3000);if(clicks>=5){clicks=0;if(prompt("كلمة سر المعلم:")===ADMIN_PASS){document.getElementById("admin").style.display="block";showSub()}else alert("كلمة السر غلاطة")}}
+function showSub(){document.getElementById("subState").textContent=subsOn?"الاشتراكات مفعلة ✅":"الاشتراكات موقفة، كلشي مجاني دابا"}
+function toggleSubs(){subsOn=!subsOn;localStorage.setItem("subsOn",subsOn?"1":"0");showSub();render()}
 function render(){
 const q=document.getElementById("search").value.toLowerCase();
 const cats=[...new Set(data.map(x=>x.cat))];
-const names={power:"🔌",battery:"🔋",screen:"🖥️",heat:"🌡️",slow:"⚡",sound:"🔊",wifi:"📶"};
-document.getElementById("categories").innerHTML=
-`<button class="action" onclick="category='all';render()">${labels[lang].all}</button>`+
-cats.map(c=>`<button class="action" onclick="category='${c}';render()">${names[c]}</button>`).join("");
-
-const filtered=data.filter(x=>
-(category==="all"||x.cat===category)&&
-(x.title[lang].toLowerCase().includes(q)||x.desc[lang].toLowerCase().includes(q))
-);
-
-document.getElementById("results").innerHTML=filtered.length?
-filtered.map(x=>`<div class="card"><span class="tag">Dell Support Guide</span><h3>${x.title[lang]}</h3><p>${x.desc[lang]}</p></div>`).join("")
-:`<div class="card">لا توجد نتائج.</div>`;
+const names={power:"🔌 الطاقة",battery:"🔋 البطارية",screen:"🖥️ الشاشة",heat:"🌡️ الحرارة",slow:"⚡ البطء",sound:"🔊 الصوت",wifi:"📶 الواي فاي",keyboard:"⌨️ الكيبورد"};
+document.getElementById("categories").innerHTML=`<button class="action ${category==='all'?'active':''}" onclick="category='all';render()">${labels[lang].all}</button>`+cats.map(c=>`<button class="action ${category===c?'active':''}" onclick="category='${c}';render()">${names[c]}</button>`).join("");
+const f=data.filter(x=>(category==="all"||x.cat===category)&&(x.title[lang].toLowerCase().includes(q)||x.desc[lang].toLowerCase().includes(q)));
+document.getElementById("results").innerHTML=f.length?f.map(x=>{
+const locked=subsOn&&!x.free;
+return `<div class="card"><span class="tag">${x.free?"مجاني":"⭐ مميز"}</span><h3>${x.title[lang]}</h3><p class="${locked?'lock':''}">${locked?labels[lang].locked:x.desc[lang]}</p></div>`}).join(""):`<div class="card">لا توجد نتائج.</div>`;
 }
 setLang("ar");
 </script>
