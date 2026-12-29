@@ -53,12 +53,7 @@ footer{text-align:center;padding:25px;color:#667}
 <div id="categories"></div>
 <div id="results"></div>
 
-<div class="card" id="admin">
-<h3>🔐 لوحة المعلم</h3>
-<p>هاد اللوحة كتبان غير ليك نتا.</p>
-<p id="subState"></p>
-<button class="action" onclick="toggleSubs()">تفعيل / إيقاف الاشتراكات</button>
-</div>
+
 
 <div class="card">
 <h2 id="about">عن التطبيق</h2>
@@ -78,7 +73,7 @@ footer{text-align:center;padding:25px;color:#667}
 </main>
 <footer>© 2026 ديلو المعلم - Dell Maintenance Guide</footer>
 <script>
-const ADMIN_PASS="1234";
+
 const data=[
 {cat:"power",free:1,title:{ar:"الحاسوب لا يعمل",fr:"L'ordinateur ne démarre pas",en:"Computer won't turn on"},desc:{ar:"تأكد من الشاحن والكهرباء وجرب مقبساً آخر. افصل الملحقات، واضغط زر التشغيل 20 ثانية والشاحن مفصول، ثم وصله وجرب.",fr:"Vérifiez le chargeur, testez une autre prise et débranchez les accessoires.",en:"Check charger and outlet, disconnect accessories, hold power 20 seconds."}},
 {cat:"battery",free:1,title:{ar:"البطارية لا تشحن",fr:"La batterie ne charge pas",en:"Battery not charging"},desc:{ar:"افحص الكابل ومدخل الطاقة. شوف حالة البطارية في BIOS أو Dell SupportAssist، واستعمل شاحن أصلي متوافق.",fr:"Vérifiez le câble et l'état de la batterie dans le BIOS.",en:"Check cable, port and battery health in BIOS."}},
