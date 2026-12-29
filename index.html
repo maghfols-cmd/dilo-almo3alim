@@ -95,9 +95,6 @@ en:{subtitle:"Dell maintenance and troubleshooting guide",welcome:"Welcome to Di
 let lang="ar",category="all",clicks=0;
 let subsOn=localStorage.getItem("subsOn")==="1";
 function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";for(const id in labels[l]){const el=document.getElementById(id);if(el)el.textContent=labels[l][id]}document.getElementById("search").placeholder=labels[l].search;render()}
-function logoClick(){clicks++;setTimeout(()=>clicks=0,3000);if(clicks>=5){clicks=0;if(prompt("كلمة سر المعلم:")===ADMIN_PASS){document.getElementById("admin").style.display="block";showSub()}else alert("كلمة السر غلاطة")}}
-function showSub(){document.getElementById("subState").textContent=subsOn?"الاشتراكات مفعلة ✅":"الاشتراكات موقفة، كلشي مجاني دابا"}
-function toggleSubs(){subsOn=!subsOn;localStorage.setItem("subsOn",subsOn?"1":"0");showSub();render()}
 function render(){
 const q=document.getElementById("search").value.toLowerCase();
 const cats=[...new Set(data.map(x=>x.cat))];
