@@ -110,8 +110,3 @@ setLang("ar");
 </body><script>fetch("https://firestore.googleapis.com/v1/projects/dilo-almo3alim/databases/(default)/documents/settings/app").then(r=>r.json()).then(d=>{subsOn=!!(d.fields&&d.fields.subscriptionsEnabled&&d.fields.subscriptionsEnabled.booleanValue);render();}).catch(()=>{});</script>
 </html>
 <script>
-fetch("https://firestore.googleapis.com/v1/projects/dilo-almo3alim/databases/(default)/documents/settings/app")
-.then(r=>r.json())
-.then(d=>{subsOn=!!(d.fields&&d.fields.subscriptionsEnabled&&d.fields.subscriptionsEnabled.booleanValue);render();})
-.catch(()=>{});
-</script>
