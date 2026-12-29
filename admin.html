@@ -6,9 +6,10 @@
 <title>تحكم ديلو المعلم</title>
 <style>
 body{font-family:Arial;background:#0F172A;color:#fff;margin:0;padding:20px}
-.box{background:#1E293B;padding:20px;border-radius:16px;max-width:600px;margin:auto}
-input,button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;box-sizing:border-box}
+.box{background:#1E293B;padding:20px;border-radius:16px;max-width:650px;margin:auto}
+input,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:10px;box-sizing:border-box}
 button{background:#F97316;color:#fff;font-weight:bold}
+.green{background:#16A34A}.gray{background:#475569}.red{background:#DC2626}
 .item{background:#fff;color:#0F172A;padding:15px;border-radius:12px;margin:12px 0;white-space:pre-wrap;word-break:break-word}
 h3{color:#FDBA74}
 </style>
@@ -21,43 +22,89 @@ h3{color:#FDBA74}
 <button onclick="login()">دخول</button>
 <p id="msg"></p>
 </div>
+
 <div class="box" id="adminBox" style="display:none">
-<h2>التسجيلات والطلبات</h2>
-<button onclick="loadAll()">تحديث</button>
-<button onclick="logout()">خروج</button>
+<h2>تحكم ديلو المعلم</h2>
+<p id="subState">الاشتراكات: ...</p>
+<button onclick="toggleSubs()">تفعيل / إيقاف الاشتراكات</button>
+
+<h3>رقم التحويل البنكي</h3>
+<input id="rib" placeholder="دخل RIB ديالك هنا">
+<button class="green" onclick="saveRib()">حفظ RIB</button>
+
+<button class="gray" onclick="loadAll()">تحديث التسجيلات</button>
+<button class="gray" onclick="logout()">خروج</button>
 <div id="list"></div>
 </div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyAnp9cHDjgpiAE3psIYsBmf5RfUbfxnHCw",authDomain:"dilo-almo3alim.firebaseapp.com",projectId:"dilo-almo3alim",storageBucket:"dilo-almo3alim.firebasestorage.app",messagingSenderId:"216982008630",appId:"1:216982008630:web:db8e9233e578dd739c7997"};
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(), db=firebase.firestore();
+const auth=firebase.auth(),db=firebase.firestore();
+let subsOn=false;
+
 function login(){auth.signInWithEmailAndPassword(email.value,password.value).catch(e=>msg.textContent="الإيميل أو كلمة المرور غلط");}
 function logout(){auth.signOut();}
-auth.onAuthStateChanged(u=>{loginBox.style.display=u?"none":"block";adminBox.style.display=u?"block":"none";if(u)loadAll();});
-async function loadAll(){
- list.innerHTML="كنحمل...";
- const cols=[["craftsmen","المعلمين"],["shops","المحلات"],["products","المنتجات"],["orders","الطلبات"]];
- let html="";
- for(const [name,title] of cols){
-   try{
-     const snap=await db.collection(name).get();
-     html+="<h3>"+title+" ("+snap.size+")</h3>";
-     if(snap.empty) html+="<div class='item'>خاوي</div>";
-     snap.forEach(d=>{html+="<div class='item'></div>";});
-     // كنعمرو النص بطريقة آمنة من بعد
-   }catch(e){html+="<h3>"+title+"</h3><div class='item'>خطأ: "+e.code+"</div>";}
+auth.onAuthStateChanged(u=>{
+ loginBox.style.display=u?"none":"block";
+ adminBox.style.display=u?"block":"none";
+ if(u){loadSettings();loadAll();}
+});
+
+async function loadSettings(){
+ const d=await db.collection("settings").doc("app").get();
+ const data=d.exists?d.data():{};
+ subsOn=data.subscriptionsEnabled===true;
+ rib.value=data.rib||"";
+ subState.textContent="الاشتراكات: "+(subsOn?"مفعلة، اللي خلص يدخل":"موقفة، كلشي مجاني دابا");
+}
+async function toggleSubs(){
+ await db.collection("settings").doc("app").set({subscriptionsEnabled:!subsOn},{merge:true});
+ loadSettings();
+}
+async function saveRib(){
+ await db.collection("settings").doc("app").set({rib:rib.value.trim()},{merge:true});
+ alert("تحفظ RIB");
+}
+
+async function act(col,id,type){
+ const ref=db.collection(col).doc(id);
+ if(type==="free") await ref.update({status:"approved",plan:"free_early"});
+ if(type==="paid"){
+   const end=new Date();end.setDate(end.getDate()+30);
+   await ref.update({status:"approved",plan:"paid",subscriptionEnd:end.toISOString()});
  }
- list.innerHTML=html;
- let i=0;
- for(const [name] of cols){
+ if(type==="hide") await ref.update({status:"pending"});
+ if(type==="delete" && confirm("متأكد بغيتي تحذف؟")) await ref.delete();
+ loadAll();
+}
+
+async function loadAll(){
+ const cols=[["craftsmen","المعلمين"],["shops","الباعة / المحلات"],["products","المنتجات"],["orders","الطلبات"]];
+ list.innerHTML="";
+ for(const [name,title] of cols){
+   const h=document.createElement("h3");h.textContent=title;list.appendChild(h);
    try{
      const snap=await db.collection(name).get();
-     snap.forEach(d=>{document.querySelectorAll(".item")[i].textContent=JSON.stringify(d.data(),null,2);i++;});
-     if(snap.empty)i++;
-   }catch(e){i++;}
+     if(snap.empty){const d=document.createElement("div");d.className="item";d.textContent="خاوي";list.appendChild(d);}
+     snap.forEach(doc=>{
+       const d=document.createElement("div");d.className="item";
+       d.textContent=JSON.stringify(doc.data(),null,2);
+       if(name==="craftsmen"||name==="shops"){
+         [["موافقة فابور","free","green"],["تفعيل اشتراك 30 يوم","paid",""],["إخفاء","hide","gray"],["حذف","delete","red"]]
+         .forEach(([label,type,cls])=>{
+           const b=document.createElement("button");b.textContent=label;b.className=cls;
+           b.onclick=()=>act(name,doc.id,type);d.appendChild(b);
+         });
+       }
+       list.appendChild(d);
+     });
+   }catch(e){
+     const d=document.createElement("div");d.className="item";d.textContent="خطأ: "+e.code;list.appendChild(d);
+   }
  }
 }
 </script>
