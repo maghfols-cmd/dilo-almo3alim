@@ -106,6 +106,7 @@ const locked=subsOn&&!x.free;
 return `<div class="card"><span class="tag">${x.free?"مجاني":"⭐ مميز"}</span><h3>${x.title[lang]}</h3><p class="${locked?'lock':''}">${locked?labels[lang].locked:x.desc[lang]}</p></div>`}).join(""):`<div class="card">لا توجد نتائج.</div>`;
 }
 setLang("ar");
-</script>
+</script><a id="waBtn" href="https://wa.me/212697983462?text=سلام، خلصت الاشتراك وهاهو التوصيل" target="_blank" style="display:none;position:fixed;bottom:18px;left:18px;background:#25D366;color:#fff;padding:14px 18px;border-radius:999px;text-decoration:none;font-weight:bold;box-shadow:0 6px 18px #0004;z-index:999">💬 صيفط التوصيل</a>
+<script>setInterval(()=>{document.getElementById("waBtn").style.display=subsOn?"block":"none"},500)</script>
 </body><script>fetch("https://firestore.googleapis.com/v1/projects/dilo-almo3alim/databases/(default)/documents/settings/app").then(r=>r.json()).then(d=>{subsOn=!!(d.fields&&d.fields.subscriptionsEnabled&&d.fields.subscriptionsEnabled.booleanValue);render();}).catch(()=>{});</script>
 </html>
